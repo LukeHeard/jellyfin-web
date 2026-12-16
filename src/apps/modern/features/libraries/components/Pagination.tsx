@@ -43,6 +43,7 @@ const Pagination: FC<PaginationProps> = ({
 
     return (
         <ButtonGroup
+            className='libraryToolbar-pager'
             color='inherit'
             variant='text'
             size={isSmallScreen ? undefined : 'small'}

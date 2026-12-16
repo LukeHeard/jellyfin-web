@@ -94,6 +94,14 @@
 
 .itemDetailPage {
     padding-top: 0 !important;
+    // Hidden until its art has loaded (see holdUntilArtReady), then fades in
+    // together with the new backdrop.
+    transition: opacity 300ms ease-out;
+
+    &:not(.itemDetailPage-ready) {
+        opacity: 0;
+        transition: none;
+    }
 }
 
 .layout-tv .itemDetailPage {
@@ -633,6 +641,13 @@
     display: flex;
     align-items: center;
     margin: 1em 0;
+}
+
+// Optional extras a theme can show: the hero synopsis block and a text label on
+// the Play button.
+.detailHeroText,
+.detailButton-text {
+    display: none;
 }
 
 .itemName {

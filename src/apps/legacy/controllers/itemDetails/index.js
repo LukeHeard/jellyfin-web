@@ -9,7 +9,8 @@ import markdownIt from 'markdown-it';
 import isEqual from 'lodash-es/isEqual';
 
 import { appHost } from 'components/apphost';
-import { clearBackdrop, setBackdrops } from 'components/backdrop/backdrop';
+import { clearBackdrop, setBackdrops, whenBackdropReady } from 'components/backdrop/backdrop';
+import { endPageLeaving } from 'components/backdrop/backdropPrefetch';
 import cardBuilder from 'components/cardbuilder/cardBuilder';
 import { buildCardImage } from 'components/cardbuilder/cardImage';
 import { getPortraitShape, getSquareShape } from 'components/cardbuilder/utils/shape';
@@ -30,10 +31,10 @@ import { EventType } from 'constants/eventType';
 import { ItemAction } from 'constants/itemAction';
 import globalize from 'lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
-import browser from 'scripts/browser';
 import datetime from 'scripts/datetime';
 import dom from 'utils/dom';
 import { renderComponent } from 'utils/reactUtils';
+import { renderSeasonEpisodes } from 'components/seasonEpisodes/seasonEpisodes';
 import { download } from 'scripts/fileDownloader';
 import libraryMenu from 'scripts/libraryMenu';
 import * as userSettings from 'scripts/settings/userSettings';
@@ -358,6 +359,8 @@ function reloadPlayButtons(page, item) {
             } else {
                 btnPlay.title = globalize.translate('Play');
             }
+            const label = btnPlay.querySelector('.detailButton-text');
+            if (label) label.textContent = btnPlay.title;
         }
     } else {
         hideAll(page, 'btnPlay');
@@ -551,6 +554,41 @@ function renderHeaderBackdrop(page, item, apiClient) {
     return hasbackdrop;
 }
 
+const ART_WAIT_LIMIT_MS = 2500;
+
+/**
+ * Item details pages start hidden (see librarybrowser.scss) and are revealed here once
+ * the item's backdrop and logo have loaded, so the previous page's art never shows
+ * with this page. Refreshes of the same item (e.g. after marking it played) are not held.
+ */
+function holdUntilArtReady(page, item, apiClient) {
+    if (page.getAttribute('data-art-ready-for') === item.Id) {
+        return;
+    }
+    page.setAttribute('data-art-ready-for', item.Id);
+    page.classList.remove('itemDetailPage-ready');
+
+    const waits = [ whenBackdropReady() ];
+    const logoUrl = logoImageUrl(item, apiClient, {});
+    if (logoUrl) {
+        waits.push(new Promise(resolve => {
+            const img = new Image();
+            img.onload = resolve;
+            img.onerror = resolve;
+            img.src = logoUrl;
+        }));
+    }
+
+    // The previous page has faded out and this one is hidden: let the old one go.
+    endPageLeaving();
+    const limit = new Promise(resolve => setTimeout(resolve, ART_WAIT_LIMIT_MS));
+    Promise.race([ Promise.all(waits), limit ]).then(() => {
+        if (page.getAttribute('data-art-ready-for') === item.Id) {
+            page.classList.add('itemDetailPage-ready');
+        }
+    });
+}
+
 function reloadFromItem(instance, page, params, item, user) {
     const apiClient = ServerConnections.getApiClient(item.ServerId);
 
@@ -568,6 +606,10 @@ function reloadFromItem(instance, page, params, item, user) {
     }
 
     renderBackdrop(page, item);
+    // Lets themes lay out pages without wide art (people, genres, studios...) differently.
+    page.setAttribute('data-item-type', item.Type);
+    page.classList.toggle('itemDetailPage-noArt', !item.BackdropImageTags?.length && !item.ParentBackdropImageTags?.length);
+    holdUntilArtReady(page, item, apiClient);
 
     // Render the main information for the item
     renderName(item, page.querySelector('.nameContainer'), params.context);
@@ -829,6 +871,9 @@ function renderNextUp(page, item, user) {
 
 function setInitialCollapsibleState(page, item, apiClient, context, user) {
     page.querySelector('.collectionItems').innerHTML = '';
+    if (item.Type !== 'Series') {
+        page.querySelector('.seasonEpisodes').classList.add('hide');
+    }
 
     if (item.Type == 'Playlist') {
         page.querySelector('#listChildrenCollapsible').classList.remove('hide');
@@ -998,14 +1043,39 @@ function renderMiscInfo(page, item) {
 }
 
 function renderTagline(page, item) {
-    const taglineElement = page.querySelector('.tagline');
-
-    if (item.Taglines?.length) {
-        taglineElement.classList.remove('hide');
-        taglineElement.innerHTML = '<bdi>' + escapeHtml(item.Taglines[0]) + '</bdi>';
-    } else {
-        taglineElement.classList.add('hide');
+    for (const taglineElement of page.querySelectorAll('.tagline, .detailHeroTagline')) {
+        if (item.Taglines?.length) {
+            taglineElement.classList.remove('hide');
+            taglineElement.innerHTML = '<bdi>' + escapeHtml(item.Taglines[0]) + '</bdi>';
+        } else {
+            taglineElement.classList.add('hide');
+        }
     }
+}
+
+/** The desktop hero's synopsis and genres (the full text stays below for other layouts). */
+function renderHeroText(page, item) {
+    const genres = page.querySelector('.detailHeroGenres');
+    genres.textContent = (item.Genres || []).slice(0, 3).join(' · ');
+    genres.classList.toggle('hide', !item.Genres?.length);
+
+    const overview = page.querySelector('.detailHeroOverview');
+    const html = item.Overview ?
+        // eslint-disable-next-line sonarjs/disabled-auto-escaping
+        DOMPurify.sanitize(markdownIt({ html: true }).render(item.Overview)) :
+        '';
+    overview.innerHTML = html ? '<bdi>' + html + '</bdi>' : '';
+    overview.classList.toggle('hide', !html);
+    overview.classList.add('is-clamped');
+    overview.title = '';
+    for (const anchor of overview.querySelectorAll('a')) {
+        anchor.setAttribute('target', '_blank');
+    }
+}
+
+function toggleHeroOverview(e) {
+    if (e.target.closest('a')) return;
+    e.currentTarget.classList.toggle('is-clamped');
 }
 
 function renderDetails(page, instance, item, apiClient, context) {
@@ -1039,6 +1109,7 @@ function renderDetails(page, instance, item, apiClient, context) {
     renderChannelGuide(page, apiClient, item);
     renderTagline(page, item);
     renderOverview(page, item);
+    renderHeroText(page, item);
     renderMiscInfo(page, item);
     reloadUserDataButtons(page, item);
     renderLyricsContainer(page, item, apiClient);
@@ -1050,10 +1121,6 @@ function renderDetails(page, instance, item, apiClient, context) {
 
     renderTags(page, item);
     renderSeriesAirTime(page, item);
-}
-
-function enableScrollX() {
-    return browser.mobile && window.screen.availWidth <= 1000;
 }
 
 function renderLyricsContainer(view, item, apiClient) {
@@ -1413,16 +1480,10 @@ function renderChildren(page, item) {
             });
             isList = true;
         } else if (item.Type == 'Series') {
-            scrollX = enableScrollX();
-            html = cardBuilder.getCardsHtml({
-                items: result.Items,
-                shape: 'overflowPortrait',
-                showTitle: true,
-                centerText: true,
-                lazy: true,
-                overlayPlayButton: true,
-                allowBottomPadding: !scrollX
-            });
+            // Seasons as pills over a row of episodes, rather than a row of season posters.
+            renderSeasonEpisodes(page.querySelector('.seasonEpisodes'), item, result.Items, apiClient);
+            childrenCollapsible.classList.add('hide');
+            return;
         } else if (item.Type == 'Season' || item.Type == 'Episode') {
             if (item.Type !== 'Episode') {
                 isList = true;
@@ -2121,6 +2182,7 @@ export default function (view, params) {
         bindAll(view, '.btnCancelTimer', 'click', onCancelTimerClick);
         bindAll(view, '.btnDownload', 'click', onDownloadClick);
         view.querySelector('.trackSelections').addEventListener('submit', onTrackSelectionsSubmit);
+        view.querySelector('.detailHeroOverview').addEventListener('click', toggleHeroOverview);
         view.querySelector('.btnSplitVersions').addEventListener('click', function () {
             splitVersions(self, view, apiClient, params);
         });
@@ -2135,6 +2197,9 @@ export default function (view, params) {
             const page = this;
 
             libraryMenu.setTransparentMenu(!layoutManager.mobile);
+
+            // Never leave the page hidden if loading the item fails.
+            setTimeout(() => page.classList.add('itemDetailPage-ready'), ART_WAIT_LIMIT_MS + 2000);
 
             if (e.detail.isRestored) {
                 if (currentItem) {

@@ -2,7 +2,7 @@ import { ImageType } from '@jellyfin/sdk/lib/generated-client/models/image-type'
 import { ItemSortBy } from '@jellyfin/sdk/lib/generated-client/models/item-sort-by';
 import Box from '@mui/material/Box';
 import classNames from 'classnames';
-import React, { type FC, SetStateAction, useCallback, useMemo } from 'react';
+import React, { type FC, SetStateAction, useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 
 import { useLibrary } from 'apps/modern/features/libraries/hooks/useLibrary';
 import { getDefaultLibraryViewSettings } from 'apps/modern/features/libraries/utils/settings';
@@ -18,6 +18,7 @@ import type { CardOptions } from 'types/cardOptions';
 import { type LibraryViewSettings, ViewMode } from 'types/library';
 import { LibraryTab } from 'types/libraryTab';
 import type { ListOptions } from 'types/listOptions';
+import { revealWhenImagesReady } from 'utils/revealWhenImagesReady';
 
 import AlphabetPicker from './AlphabetPicker';
 import useMediaQuery from '@mui/material/useMediaQuery';
@@ -39,6 +40,14 @@ const ItemsView: FC = () => {
         [setViewSettings]
     );
     const { isAlphabetPickerEnabled, noItemsMessage } = content ?? {};
+
+    // Show each new set of items in one go, once the artwork on screen has loaded.
+    const itemsRef = useRef<HTMLDivElement>(null);
+    const itemsData = itemsResult?.data;
+    useLayoutEffect(() => {
+        if (!itemsRef.current || !itemsData) return;
+        return revealWhenImagesReady(itemsRef.current);
+    }, [ itemsData ]);
     // Check if the alphabet picker will fit in the current viewport
     const isAlphabetPickerSupported = useMediaQuery(t => [
         // Extra small screens have no padding around letters but larger AppBar
@@ -212,14 +221,16 @@ const ItemsView: FC = () => {
             {(!itemsResult || itemsResult.isPending) ? (
                 <Loading />
             ) : (
-                <ItemsContainer
-                    className={itemsContainerClass}
-                    parentId={parentId}
-                    reloadItems={itemsResult?.refetch}
-                    queryKey={allItemsQueryKey}
-                >
-                    {getItems()}
-                </ItemsContainer>
+                <div ref={itemsRef} className='revealWhenImagesReady'>
+                    <ItemsContainer
+                        className={itemsContainerClass}
+                        parentId={parentId}
+                        reloadItems={itemsResult?.refetch}
+                        queryKey={allItemsQueryKey}
+                    >
+                        {getItems()}
+                    </ItemsContainer>
+                </div>
             )}
         </Box>
     );

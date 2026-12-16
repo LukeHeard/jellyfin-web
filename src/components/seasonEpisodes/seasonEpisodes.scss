@@ -1,0 +1,193 @@
+// See seasonEpisodes.js. Neutral colours so it suits any dark theme.
+
+.seasonEpisodes-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.2rem 0 0.6rem;
+
+    // Phones: one line that scrolls sideways.
+    @media (max-width: 40em) {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        margin-right: -5%;
+        padding-right: 5%;
+    }
+}
+
+.seasonEpisodes-tab {
+    flex-shrink: 0;
+    padding: 0.45em 1.1em;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 2em;
+    background: rgba(255, 255, 255, 0.06);
+    color: inherit;
+    font: inherit;
+    font-size: 0.95em;
+    cursor: pointer;
+    transition: background 0.2s ease-out, color 0.2s ease-out, border-color 0.2s ease-out;
+
+    &:hover {
+        background: rgba(255, 255, 255, 0.12);
+    }
+
+    &.is-selected {
+        background: rgba(255, 255, 255, 0.92);
+        border-color: transparent;
+        color: #111;
+    }
+}
+
+.seasonEpisodes-row {
+    align-items: flex-start;
+    min-height: 18rem;
+    padding-bottom: 1.5rem;
+}
+
+.episodeCard {
+    flex-shrink: 0;
+    width: clamp(15rem, 22vw, 24rem);
+    margin-right: 1.1rem;
+    white-space: normal;
+
+    @media (max-width: 40em) {
+        width: 78vw;
+        margin-right: 0.8rem;
+    }
+}
+
+.episodeCard-art {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: 0.65rem;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.05);
+    box-shadow: 0 0.6em 1.6em rgba(0, 0, 0, 0.45);
+}
+
+.episodeCard-image {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    transition: transform 0.4s ease-out, filter 0.4s ease-out;
+}
+
+.episodeCard-play {
+    position: absolute;
+    left: 0.7rem;
+    bottom: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(18, 17, 16, 0.55);
+    color: #fff;
+    cursor: pointer;
+    opacity: 0;
+    transform: scale(0.9);
+    backdrop-filter: blur(12px);
+    transition: opacity 0.2s ease-out, transform 0.2s ease-out, background 0.2s ease-out;
+
+    &:hover {
+        background: rgba(255, 255, 255, 0.92);
+        color: #111;
+    }
+}
+
+.episodeCard:hover,
+.episodeCard:focus-within {
+    .episodeCard-play {
+        opacity: 1;
+        transform: none;
+    }
+
+    .episodeCard-image {
+        filter: brightness(1.06);
+        transform: scale(1.03);
+    }
+}
+
+// Touch screens have no hover: keep the play button visible.
+@media (hover: none) {
+    .episodeCard-play {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.episodeCard-playedMark {
+    position: absolute;
+    top: 0.55rem;
+    right: 0.55rem;
+    padding: 0.2rem;
+    border-radius: 50%;
+    background: rgba(18, 17, 16, 0.6);
+    color: #fff;
+    font-size: 1rem;
+    backdrop-filter: blur(10px);
+}
+
+.episodeCard-progress {
+    position: absolute;
+    left: 0.8rem;
+    right: 0.8rem;
+    bottom: 0.5rem;
+    height: 0.25rem;
+    border-radius: 1rem;
+    overflow: hidden;
+    background: rgba(12, 12, 13, 0.4);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2), 0 0 0.9rem rgba(0, 0, 0, 0.45);
+
+    > div {
+        height: 100%;
+        border-radius: inherit;
+        background: #f1ede6;
+    }
+}
+
+.episodeCard-label {
+    margin-top: 0.8rem;
+    font-size: 0.72em;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.55;
+}
+
+.episodeCard-title {
+    display: block;
+    margin-top: 0.2rem;
+    color: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+.episodeCard-overview {
+    display: -webkit-box;
+    margin: 0.35rem 0 0;
+    overflow: hidden;
+    font-size: 0.88em;
+    line-height: 1.5;
+    opacity: 0.72;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+}
+
+.episodeCard-meta {
+    margin-top: 0.4rem;
+    font-size: 0.8em;
+    opacity: 0.5;
+}

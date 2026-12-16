@@ -182,3 +182,13 @@ form {
     margin-top: auto;
     margin-bottom: auto;
 }
+
+// See utils/revealWhenImagesReady.ts
+[data-images-pending] {
+    opacity: 0;
+}
+
+[data-images-pending],
+.revealWhenImagesReady {
+    transition: opacity 350ms ease-out;
+}
