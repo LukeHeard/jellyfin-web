@@ -97,7 +97,7 @@ const LibraryToolbar: FC = () => {
     return (
         <Toolbar
             variant='dense'
-            className='padded-left padded-right'
+            className='libraryToolbar padded-left padded-right'
             sx={{
                 display: 'flex',
                 flexWrap: 'wrap',
@@ -123,7 +123,7 @@ const LibraryToolbar: FC = () => {
                             marginLeft: 1
                         }}
                     >
-                        <Chip label={itemCountDisplay} />
+                        <Chip className='libraryToolbar-count' label={itemCountDisplay} />
 
                         {hasFilters && (
                             <Button
@@ -184,6 +184,7 @@ const LibraryToolbar: FC = () => {
                             }}
                         >
                             <ButtonGroup
+                                className='libraryToolbar-play'
                                 variant='contained'
                                 size={isSmallScreen ? undefined : 'small'}
                             >
@@ -230,6 +231,7 @@ const LibraryToolbar: FC = () => {
                         </Box>
 
                         <ButtonGroup
+                            className='libraryToolbar-tools'
                             color='inherit'
                             variant='text'
                             size={isSmallScreen ? undefined : 'small'}

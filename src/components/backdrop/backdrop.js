@@ -5,7 +5,11 @@ import { playbackManager } from '../playback/playbackmanager';
 import dom from '../../utils/dom';
 import * as userSettings from '../../scripts/settings/userSettings';
 
+import { getPrefetchedBackdropUrl, initBackdropPrefetch } from './backdropPrefetch';
+
 import './backdrop.scss';
+
+initBackdropPrefetch();
 
 function enableAnimation() {
     return !browser.slow;
@@ -15,18 +19,38 @@ function enableRotation() {
     return !browser.tv;
 }
 
+let readyWaiters = [];
+
+function resolveReadyWaiters() {
+    const waiters = readyWaiters;
+    readyWaiters = [];
+    waiters.forEach(resolve => {
+        resolve();
+    });
+}
+
 class Backdrop {
     load(url, slot) {
         const img = new Image();
         const self = this;
+        // Prefer a copy already loaded by hovering the card; otherwise jump the queue
+        // ahead of the page's many thumbnail requests.
+        const src = getPrefetchedBackdropUrl(url) || url;
+        img.fetchPriority = 'high';
+
+        img.onerror = () => {
+            self.isDone = true;
+            if (!self.isDestroyed) resolveReadyWaiters();
+        };
 
         img.onload = () => {
             if (self.isDestroyed) {
                 return;
             }
+            self.isDone = true;
 
             const backdropImage = document.getElementById(`backdropImage${slot}`);
-            backdropImage.style.backgroundImage = `url('${url}')`;
+            backdropImage.style.backgroundImage = `url('${src}')`;
             backdropImage.setAttribute('data-url', url);
             backdropImage.classList.add('displayingBackdropImage', 'backdropImageFadeIn');
             self.currentAnimatingElement = backdropImage;
@@ -35,6 +59,7 @@ class Backdrop {
 
             if (!enableAnimation()) {
                 internalBackdrop(true);
+                resolveReadyWaiters();
                 return;
             }
 
@@ -54,9 +79,10 @@ class Backdrop {
             });
 
             internalBackdrop(true);
+            resolveReadyWaiters();
         };
 
-        img.src = url;
+        img.src = src;
     }
 
     cancelAnimation() {
@@ -88,8 +114,21 @@ function getBackdropContainer() {
     return backdropContainer;
 }
 
+/**
+ * Resolves once the backdrop currently being loaded is on screen (or failed, or was
+ * replaced). Resolves at once when nothing is loading.
+ * @returns {Promise<void>}
+ */
+export function whenBackdropReady() {
+    if (!currentLoadingBackdrop || currentLoadingBackdrop.isDone || currentLoadingBackdrop.isDestroyed) {
+        return Promise.resolve();
+    }
+    return new Promise(resolve => readyWaiters.push(resolve));
+}
+
 export function clearBackdrop(clearAll) {
     clearRotation();
+    resolveReadyWaiters();
 
     if (currentLoadingBackdrop) {
         currentLoadingBackdrop.destroy();
@@ -147,6 +186,9 @@ function setBackdropImage(url) {
     if (existingBackdropImage && existingBackdropImage.getAttribute('data-url') === url) {
         return;
     }
+
+    // A newer request wins: never let a slower, older image finish loading over it
+    currentLoadingBackdrop?.destroy();
 
     const instance = new Backdrop();
     instance.load(url, currentBackdropSlot);

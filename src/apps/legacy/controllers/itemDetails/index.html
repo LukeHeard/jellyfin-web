@@ -19,6 +19,7 @@
                     <button is="emby-button" type="button" class="button-flat btnPlay hide detailButton" title="${ButtonResume}" data-action="resume">
                         <div class="detailButton-content">
                             <span class="material-icons detailButton-icon play_arrow" aria-hidden="true"></span>
+                            <span class="detailButton-text" aria-hidden="true"></span>
                         </div>
                     </button>
 
@@ -87,6 +88,13 @@
                             <span class="material-icons detailButton-icon more_vert" aria-hidden="true"></span>
                         </div>
                     </button>
+                </div>
+
+                <!-- Desktop: tagline, genres and synopsis beside the actions, over the art. -->
+                <div class="detailHeroText">
+                    <h3 class="detailHeroTagline hide"></h3>
+                    <div class="detailHeroGenres hide"></div>
+                    <div class="detailHeroOverview hide"></div>
                 </div>
             </div>
 
@@ -157,6 +165,8 @@
         </div>
 
         <div class="detailPageSecondaryContainer padded-left padded-bottom-page">
+            <div class="seasonEpisodes verticalSection detailVerticalSection hide"></div>
+
             <div id="childrenCollapsible" class="hide verticalSection detailVerticalSection">
                 <h2 class="sectionTitle sectionTitle-cards hide">
                     <span></span>

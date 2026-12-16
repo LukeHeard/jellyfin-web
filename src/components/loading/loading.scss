@@ -7,7 +7,20 @@
 
 .mdlSpinnerActive {
     display: inline-block;
-    animation: mdl-spinner__container-rotate 1568.23529412ms linear infinite;
+    // Only appear for loads that take a while: short waits shouldn't flash a spinner.
+    animation:
+        mdl-spinner__container-rotate 1568.23529412ms linear infinite,
+        mdl-spinner__appear 200ms ease-out 600ms both;
+}
+
+@keyframes mdl-spinner__appear {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
 }
 
 @keyframes mdl-spinner__container-rotate {

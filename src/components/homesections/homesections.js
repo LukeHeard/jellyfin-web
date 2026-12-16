@@ -141,6 +141,8 @@ export function resume(elem, options) {
 function loadSection(page, apiClient, user, userSettings, userViews, section, index) {
     const elem = page.querySelector('.section' + index);
     const options = { enableOverflow: enableScrollX() };
+    // Lets themes style each kind of row (e.g. larger Continue Watching cards).
+    elem.classList.add('homeSection-' + section);
 
     switch (section) {
         case HomeSectionType.ActiveRecordings:

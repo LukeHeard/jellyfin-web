@@ -4,6 +4,7 @@ import cardBuilder from 'components/cardbuilder/cardBuilder';
 import { getBackdropShape } from 'components/cardbuilder/utils/shape';
 import imageLoader from 'components/images/imageLoader';
 import globalize from 'lib/globalize';
+import { revealWhenImagesReady } from 'utils/revealWhenImagesReady';
 
 import type { SectionOptions } from './section';
 
@@ -43,4 +44,5 @@ export function loadLibraryTiles(
 
     elem.innerHTML = html;
     imageLoader.lazyChildren(elem);
+    if (userViews.length) revealWhenImagesReady(elem);
 }

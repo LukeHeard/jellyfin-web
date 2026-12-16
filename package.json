@@ -79,6 +79,7 @@
   "dependencies": {
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.1",
+    "@fontsource-variable/cormorant-garamond": "5.3.1",
     "@fontsource/noto-sans": "5.3.0",
     "@fontsource/noto-sans-hk": "5.3.0",
     "@fontsource/noto-sans-jp": "5.3.0",

@@ -1,0 +1,1345 @@
+// Gallery: a warm, neutral, glassy theme that steps back so the artwork leads.
+
+// ---------------------------------------------------------------------------
+// Tokens
+// ---------------------------------------------------------------------------
+
+$ink: #0c0c0d;
+$ink-raised: #1a1918;
+$ivory: #f1ede6;
+$ivory-soft: rgba(241, 237, 230, 0.64);
+$ivory-faint: rgba(241, 237, 230, 0.4);
+$champagne: #d9cfbf;
+$champagne-deep: #b8ad9b;
+$on-champagne: #16140f;
+
+// Glass surfaces
+$glass-bg: rgba(22, 21, 20, 0.52);
+$glass-bg-strong: rgba(20, 19, 18, 0.78);
+$glass-border: rgba(255, 255, 255, 0.09);
+$glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+$glass-blur: blur(28px) saturate(150%);
+
+$radius-card: 0.65rem;
+$radius-panel: 1rem;
+$shadow-art: 0 0.5em 1.4em rgba(0, 0, 0, 0.5);
+$ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+$serif: "Cormorant Garamond Variable", "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+
+// Ambient light: a faint warm glow from the top, like light on a gallery wall.
+$ambient:
+    radial-gradient(ellipse 80% 55% at 50% -10%, rgba(217, 207, 191, 0.09), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 100% 100%, rgba(120, 110, 95, 0.06), transparent 70%);
+
+@use '../_base/theme' with (
+    $dark: true,
+    $rounded-person-cards: true,
+
+    $background-default: $ink,
+    $background-defaultImage: $ambient,
+    $background-paper: $ink-raised,
+    $primary-main: $champagne,
+    $primary-dark: $champagne-deep,
+    $primary-light: #ebe4d8,
+    $primary-hover: rgba(217, 207, 191, 0.14),
+    $primary-contrastText: $on-champagne,
+    $secondary-main: #ebe4d8,
+    $secondary-contrastText: $on-champagne,
+    $text-primary: $ivory,
+    $text-secondary: $ivory-soft,
+    $action-focus: rgba(255, 255, 255, 0.12),
+    $action-hover: rgba(255, 255, 255, 0.06),
+    $divider: rgba(255, 255, 255, 0.08),
+
+    $appBar-defaultBg: rgba(16, 15, 14, 0.55),
+    $appBar-transparentBg: rgba(16, 15, 14, 0.35),
+    $filledInput-bg: rgba(255, 255, 255, 0.05),
+    $filledInput-borderColor: rgba(255, 255, 255, 0.1),
+    $card-borderRadius: $radius-card,
+    $alert-infoFilledBg: rgba(40, 38, 35, 0.9),
+    $alert-infoFilledColor: $ivory,
+    $button-inheritContainedBg: rgba(255, 255, 255, 0.08),
+    $button-inheritContainedHoverBg: rgba(255, 255, 255, 0.14),
+    $snackbarContent-bg: rgba(30, 29, 27, 0.92),
+    $snackbarContent-color: $ivory,
+    $surface-overlay: rgba(255, 255, 255, 0.04)
+);
+
+// Serif display face, only loaded while this theme is active.
+@font-face {
+    font-family: "Cormorant Garamond Variable";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 300 700;
+    src: url("~@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2") format("woff2-variations");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Cormorant Garamond Variable";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 300 700;
+    src: url("~@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-ext-wght-normal.woff2") format("woff2-variations");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@mixin glass($bg: $glass-bg) {
+    background-color: $bg;
+    background-image: none;
+    border: 1px solid $glass-border;
+    box-shadow: $glass-highlight, 0 1.5em 3em rgba(0, 0, 0, 0.35);
+
+    @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+        backdrop-filter: $glass-blur;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Page canvas and backdrops
+// ---------------------------------------------------------------------------
+
+html {
+    background-attachment: fixed;
+}
+
+* {
+    scrollbar-color: rgba(241, 237, 230, 0.18) transparent;
+}
+
+::-webkit-scrollbar-track {
+    box-shadow: none;
+}
+
+::-webkit-scrollbar-track-piece {
+    background-color: transparent;
+}
+
+::-webkit-scrollbar-thumb:horizontal,
+::-webkit-scrollbar-thumb:vertical {
+    background: rgba(241, 237, 230, 0.18);
+    border-radius: 1em;
+}
+
+// The page backdrop is ambient light: the image itself is blurred and dimmed, so
+// nothing painted above it (like the sharp details banner) is ever affected.
+.backdropImage {
+    filter: blur(42px) saturate(125%) brightness(0.8);
+    transform: scale(1.12);
+}
+
+.backgroundContainer.withBackdrop {
+    opacity: 1;
+    background-color: rgba(12, 12, 13, 0.35);
+    background-image:
+        linear-gradient(to bottom, rgba(12, 12, 13, 0.1) 0%, rgba(12, 12, 13, 0.5) 50%, rgba(12, 12, 13, 0.88) 100%),
+        radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, 0.5) 100%);
+}
+
+// ---------------------------------------------------------------------------
+// Header, tabs, and navigation drawer
+// ---------------------------------------------------------------------------
+
+.skinHeader-withBackground,
+.skinHeader.semiTransparent {
+    background-color: rgba(14, 13, 12, 0.42);
+    background-image: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+
+    @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+        backdrop-filter: $glass-blur !important;
+    }
+
+    .layout-tv & {
+        background: none;
+        border: 0;
+        backdrop-filter: none !important;
+    }
+}
+
+.pageTitle {
+    font-family: $serif;
+    font-weight: 600;
+    font-size: 1.55em;
+    letter-spacing: 0.01em;
+    color: $ivory;
+}
+
+.emby-tab-button {
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    transition: color 0.25s $ease;
+}
+
+.emby-tab-button-active {
+    color: $ivory;
+
+    &::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: 0.9em;
+        width: 1.4em;
+        height: 2px;
+        border-radius: 2px;
+        background: $champagne;
+        transform: translateX(-50%);
+    }
+}
+
+.mainDrawer {
+    @include glass($glass-bg-strong);
+
+    border-width: 0 1px 0 0;
+}
+
+.drawer-open {
+    background-color: transparent;
+}
+
+.navMenuOption {
+    border-radius: 0.6em;
+    margin: 0.1em 0.6em;
+    transition: background 0.2s $ease;
+}
+
+.navMenuOption-selected {
+    background: rgba(217, 207, 191, 0.14) !important;
+    color: $ivory;
+}
+
+// ---------------------------------------------------------------------------
+// Typography
+// ---------------------------------------------------------------------------
+
+.sectionTitle {
+    font-family: $serif;
+    font-weight: 600;
+    font-size: 1.85em;
+    letter-spacing: 0.01em;
+    color: $ivory;
+}
+
+.sectionTitle-cards {
+    margin-bottom: 0.15em;
+}
+
+.sectionTitleTextButton {
+    color: $ivory;
+
+    &:hover {
+        color: $champagne;
+    }
+}
+
+.itemName,
+.parentName {
+    font-family: $serif;
+    letter-spacing: 0.005em;
+    color: $ivory;
+}
+
+.itemName {
+    font-weight: 600;
+}
+
+.parentName {
+    font-weight: 500;
+}
+
+.itemName.originalTitle {
+    font-style: italic;
+    font-weight: 400;
+    color: $ivory-soft;
+}
+
+.cardText-first {
+    color: $ivory;
+    font-weight: 500;
+}
+
+.cardText-secondary,
+.secondaryText,
+.fieldDescription,
+.listItem .secondary {
+    color: $ivory-faint;
+}
+
+.mediaInfoText {
+    border-color: rgba(241, 237, 230, 0.3);
+    border-radius: 0.3em;
+    padding: 0.1em 0.45em;
+}
+
+// ---------------------------------------------------------------------------
+// Cards: the artwork is the hero, so frame it softly and let it lift on hover
+// ---------------------------------------------------------------------------
+
+.cardBox:not(.visualCardBox) .cardScalable {
+    border-radius: $radius-card;
+    box-shadow: $shadow-art;
+}
+
+.cardBox:not(.visualCardBox) .cardPadder {
+    background-color: rgba(255, 255, 255, 0.04);
+}
+
+.cardPadder .cardImageIcon {
+    color: rgba(255, 255, 255, 0.08);
+}
+
+.visualCardBox {
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.cardOverlayContainer {
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.15) 55%, rgba(0, 0, 0, 0.05));
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .card:not(.show-animation) .cardBox {
+        transition: transform 0.35s $ease;
+    }
+
+    .card:not(.show-animation) .cardScalable {
+        transition: box-shadow 0.35s $ease, filter 0.35s $ease;
+    }
+
+    .card:not(.show-animation):hover .cardBox {
+        transform: translateY(-0.25em);
+    }
+
+    .card:not(.show-animation):hover .cardScalable {
+        filter: brightness(1.06);
+        box-shadow: 0 0.6em 1.4em rgba(0, 0, 0, 0.6);
+    }
+}
+
+.itemProgressBar {
+    height: 0.2em;
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.itemProgressBarForeground {
+    background-color: $champagne;
+}
+
+.countIndicator,
+.playedIndicator,
+.mediaSourceIndicator,
+.fullSyncIndicator {
+    background: rgba(18, 17, 16, 0.7);
+    color: $ivory;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(10px);
+
+    & > svg {
+        fill: $ivory;
+    }
+}
+
+.defaultCardBackground1 {
+    background-color: #2a2724;
+}
+
+.defaultCardBackground2 {
+    background-color: #3a352f;
+}
+
+.defaultCardBackground3 {
+    background-color: #24262a;
+}
+
+.defaultCardBackground4 {
+    background-color: #332e2a;
+}
+
+.defaultCardBackground5 {
+    background-color: #2c2b29;
+}
+
+// ---------------------------------------------------------------------------
+// Item details: a tall, sharp hero image with the title set beneath it on glass
+// ---------------------------------------------------------------------------
+
+.layout-mobile .itemBackdrop {
+    mask-image: linear-gradient(to bottom, #000 60%, transparent 100%);
+}
+
+.detailLogo {
+    filter: drop-shadow(0 0.4em 1.2em rgba(0, 0, 0, 0.55));
+}
+
+.detailRibbon {
+    background-color: transparent;
+    background-image: linear-gradient(to bottom, transparent, rgba(12, 12, 13, 0.55) 70%);
+
+    .layout-tv & {
+        background: none;
+    }
+}
+
+.layout-desktop .detailRibbon .itemName {
+    font-size: 2.6em;
+    line-height: 1.05;
+    margin: 0.1em 0;
+    text-shadow: 0 0.1em 0.6em rgba(0, 0, 0, 0.5);
+}
+
+.layout-desktop .detailRibbon .parentName {
+    font-size: 1.5em;
+}
+
+.layout-mobile h1.itemName,
+.layout-mobile h1.parentName {
+    font-size: 2em;
+}
+
+.itemDetailImage {
+    border-radius: $radius-card;
+    box-shadow: 0 1.2em 3em rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.itemOverview {
+    color: rgba(241, 237, 230, 0.82);
+    line-height: 1.65;
+    max-width: 62em;
+}
+
+.detailButton {
+    border-radius: 50%;
+    transition: background 0.2s $ease, transform 0.2s $ease;
+}
+
+.detailButton:not(.btnPlay):hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+}
+
+.mainDetailButtons .btnPlay {
+    background: $champagne !important;
+    color: $on-champagne !important;
+    border-radius: 2em;
+    padding: 0.65em 1.5em 0.65em 1.15em !important;
+
+    .detailButton-content {
+        flex-direction: row;
+        align-items: center;
+        gap: 0.4em;
+        line-height: 1;
+    }
+
+    .detailButton-text {
+        display: inline;
+        margin: 0;
+        line-height: 1;
+        font-weight: 600;
+        font-size: 1.02em;
+        letter-spacing: 0.01em;
+    }
+    box-shadow: 0 0.4em 1.2em rgba(0, 0, 0, 0.45);
+
+    &:hover {
+        background: #ebe4d8 !important;
+        transform: scale(1.03);
+    }
+}
+
+.detailTableBodyRow-shaded:nth-child(even) {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+// ---------------------------------------------------------------------------
+// Buttons and form controls
+// ---------------------------------------------------------------------------
+
+.raised,
+.fab,
+a[data-role="button"] {
+    border-radius: 2em;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.button-submit {
+    border-radius: 2em;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.emby-input,
+.emby-textarea,
+.emby-select-withcolor {
+    border-width: 1px;
+    border-radius: 0.6em;
+}
+
+.emby-select-withcolor {
+    background: rgba(30, 29, 27, 0.9);
+}
+
+.emby-select-withcolor > option {
+    background: #1e1d1b;
+}
+
+.paperList {
+    border-radius: $radius-panel;
+}
+
+.infoBanner {
+    @include glass;
+
+    border-radius: $radius-panel;
+}
+
+.alphaPickerButton-selected {
+    color: $champagne;
+}
+
+// ---------------------------------------------------------------------------
+// Dialogs, menus, toasts, and the now-playing bar: all on glass
+// ---------------------------------------------------------------------------
+
+.dialog:not(.dialog-fullscreen) {
+    @include glass($glass-bg-strong);
+
+    border-radius: $radius-panel;
+}
+
+.dialog-fullscreen {
+    background-color: $ink;
+    background-image: $ambient;
+}
+
+.actionSheet {
+    @include glass($glass-bg-strong);
+
+    border-radius: $radius-panel;
+}
+
+.actionSheetMenuItem {
+    border-radius: 0.5em;
+}
+
+.formDialogHeader:not(.formDialogHeader-clear),
+.formDialogFooter:not(.formDialogFooter-clear),
+.collapseContent {
+    background-color: rgba(255, 255, 255, 0.03);
+}
+
+.toast {
+    @include glass(rgba(30, 29, 27, 0.8));
+
+    border-radius: 2em;
+}
+
+.appfooter {
+    @include glass($glass-bg);
+
+    border-width: 1px 0 0;
+    color: $ivory-soft;
+}
+
+.playlistSectionButton {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.nowPlayingBarTop .nowPlayingBarPositionSlider::-webkit-slider-thumb {
+    background: $champagne;
+}
+
+.selectionCommandsPanel {
+    background: $champagne;
+    color: $on-champagne !important;
+}
+
+// ---------------------------------------------------------------------------
+// Live TV guide: neutral instead of saturated program colors
+// ---------------------------------------------------------------------------
+
+.programCell-sports,
+.programCell-movie,
+.programCell-kids,
+.programCell-news {
+    background: rgba(255, 255, 255, 0.06) !important;
+}
+
+.programCell-active {
+    background: rgba(217, 207, 191, 0.1) !important;
+}
+
+.channelPrograms,
+.guide-channelHeaderCell,
+.programCell {
+    border-color: rgba(255, 255, 255, 0.05);
+}
+
+// ---------------------------------------------------------------------------
+// App bar (modern layout): transparent over art at the top, glass once scrolled
+// ---------------------------------------------------------------------------
+
+.MuiAppBar-root.MuiAppBar-colorDefault {
+    background-color: rgba(14, 13, 12, 0.5);
+    background-image: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(28px) saturate(150%);
+}
+
+.MuiAppBar-root.MuiAppBar-colorTransparent {
+    background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.35), transparent);
+}
+
+// ---------------------------------------------------------------------------
+// Item details, desktop: Apple TV style. The item's art fills the screen, sharp and
+// fixed; logo, facts and actions sit bottom-left over it; everything below scrolls
+// up over the art on a frosted panel.
+// ---------------------------------------------------------------------------
+
+$details-hero: 80vh;
+$details-gutter: 3.3%;
+
+// On a details page the page backdrop is the hero, so show it sharp (only the incoming
+// image, and only once the page has been revealed, so the previous art stays soft)...
+body:has(.itemDetailPage.itemDetailPage-ready:not(.hide)) .backdropImage.displayingBackdropImage {
+    filter: none;
+    transform: none;
+}
+
+// ...with only enough shading to read the text over it.
+body:has(.itemDetailPage.itemDetailPage-ready:not(.hide)) .backgroundContainer.withBackdrop {
+    background-color: transparent;
+    background-image:
+        linear-gradient(to right, rgba(8, 8, 9, 0.85) 0%, rgba(8, 8, 9, 0.5) 30%, rgba(8, 8, 9, 0) 60%),
+        linear-gradient(to bottom, rgba(8, 8, 9, 0.45) 0%, rgba(8, 8, 9, 0) 15%, rgba(8, 8, 9, 0) 50%, rgba(8, 8, 9, 0.75) 100%);
+}
+
+.layout-desktop .itemDetailPage {
+    .itemBackdrop {
+        height: $details-hero;
+        background: none !important;
+        mask-image: none;
+    }
+
+    // The title logo becomes the headline, bottom-left above the facts.
+    .detailLogo {
+        top: calc(#{$details-hero} - 7.2em - 20vh);
+        left: $details-gutter;
+        right: auto;
+        width: 34vw;
+        height: 18vh;
+        background-position: left bottom;
+        filter: drop-shadow(0 0.4rem 1.6rem rgba(0, 0, 0, 0.6));
+
+        @media all and (max-width: 68.75em) {
+            display: block;
+        }
+    }
+
+    // No poster column: the art is the image.
+    .detailImageContainer {
+        display: none;
+    }
+
+    // Facts and actions on the left, synopsis on the right, all over the art.
+    .detailRibbon {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(18rem, 34rem);
+        grid-template-areas:
+            "info text"
+            "actions text";
+        column-gap: 6vw;
+        align-items: end;
+        padding-left: $details-gutter !important;
+        padding-right: $details-gutter !important;
+        background: none;
+    }
+
+    // With a logo shown, the main title (or, on seasons and episodes, the show's name)
+    // would repeat it; the season or episode title stays.
+    &:has(.detailLogo:not(.hide)) .detailRibbon .nameContainer :is(.itemName.parentNameLast, .parentName:not(.musicParentName)):not(.originalTitle) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .detailRibbon .itemMiscInfo {
+        color: rgba(241, 237, 230, 0.85);
+    }
+
+    .infoWrapper {
+        grid-area: info;
+    }
+
+    .mainDetailButtons {
+        grid-area: actions;
+        justify-self: start;
+        gap: 0.35rem;
+        margin: 0.6rem 0 0;
+    }
+
+    .detailHeroText {
+        position: relative;
+        grid-area: text;
+        align-self: end;
+        padding-bottom: 0.3rem;
+        text-shadow: 0 0.1em 0.8em rgba(0, 0, 0, 0.5);
+
+        // A soft pool of shade behind the text, so it reads over bright art.
+        &::before {
+            content: "";
+            position: absolute;
+            inset: -4rem -5rem -3rem;
+            z-index: -1;
+            background: radial-gradient(farthest-side, rgba(8, 8, 9, 0.72) 25%, rgba(8, 8, 9, 0.42) 60%, rgba(8, 8, 9, 0));
+            pointer-events: none;
+        }
+    }
+
+    // One frosted panel the rest of the page scrolls up on. Its top edge fades in
+    // over several rem, so there's no hard line where the art ends.
+    .detailPageWrapperContainer {
+        position: relative;
+        z-index: 0;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: -6rem 0 0;
+            z-index: -1;
+            background: rgba(12, 12, 13, 0.55);
+            backdrop-filter: blur(40px) saturate(140%);
+            mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.6) 6rem, #000 14rem);
+        }
+    }
+
+    // Stock Jellyfin paints this solid when the Backdrops setting is off, which
+    // leaves a hard edge under the art; Gallery always uses its own glass panel.
+    &.noBackdropTransparency .detailPageWrapperContainer {
+        background: none;
+    }
+
+    .detailPagePrimaryContent {
+        padding-left: $details-gutter !important;
+        padding-top: 2em;
+    }
+
+    .detailPageSecondaryContainer {
+        padding-left: $details-gutter !important;
+        padding-top: 0;
+    }
+
+    .itemOverview,
+    .overview {
+        font-size: 1.08em;
+        line-height: 1.7;
+        color: rgba(241, 237, 230, 0.85);
+        max-width: 60em;
+    }
+
+    .tagline {
+        font-family: $serif;
+        font-style: italic;
+        font-weight: 500;
+        font-size: 1.5em;
+        color: $ivory;
+        margin: 0 0 0.4em;
+    }
+}
+
+// Apple TV-style progressive blur: as the page scrolls, the details art softens and
+// dims, so content rising over it never meets a sharp edge. Browsers without
+// scroll-driven animations just get the faded panel edge above.
+@keyframes gallery-art-recede {
+    to {
+        filter: blur(36px) saturate(120%) brightness(0.62);
+        transform: scale(1.08);
+    }
+}
+
+@supports (animation-timeline: scroll()) {
+    // On the container, so the images keep their own fade-in animation.
+    .layout-desktop body:has(.itemDetailPage.itemDetailPage-ready:not(.hide)) .backdropContainer {
+        animation: gallery-art-recede linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 75vh;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Item details: tagline, genres and synopsis shown up top with the actions (desktop
+// and phone), in place of their usual spot further down the page.
+// ---------------------------------------------------------------------------
+
+.layout-desktop .itemDetailPage,
+.layout-mobile .itemDetailPage {
+    .detailHeroText {
+        display: block;
+    }
+
+    .detailSectionContent {
+        .tagline,
+        .overview,
+        .overview-controls {
+            display: none !important;
+        }
+    }
+}
+
+.detailHeroTagline {
+    margin: 0 0 0.35em;
+    font-family: $serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.4em;
+    color: $ivory;
+}
+
+.detailHeroGenres {
+    margin-bottom: 0.55em;
+    font-size: 0.78em;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(241, 237, 230, 0.6);
+}
+
+.detailHeroOverview {
+    line-height: 1.6;
+    color: rgba(241, 237, 230, 0.9);
+    cursor: pointer;
+
+    p {
+        margin: 0;
+    }
+
+    &.is-clamped {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-line-clamp: 4;
+        -webkit-box-orient: vertical;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Item details, phone: tall full-bleed art with the title logo set into its lower
+// edge, then a wide Play button, the other actions, and the synopsis.
+// ---------------------------------------------------------------------------
+
+$details-hero-phone: 64vh;
+
+.layout-mobile .itemDetailPage {
+    .itemBackdrop {
+        margin-top: 0;
+        height: $details-hero-phone;
+        background-position: center 30%;
+        mask-image: linear-gradient(to bottom, #000 50%, transparent 100%);
+    }
+
+    .detailLogo {
+        display: block;
+        // The page starts below the 48px app bar; the art is pulled up behind it.
+        top: calc(#{$details-hero-phone} - 48px - 13vh - 1rem);
+        left: 10%;
+        right: 10%;
+        width: auto;
+        height: 13vh;
+        background-position: center bottom;
+        filter: drop-shadow(0 0.4rem 1.4rem rgba(0, 0, 0, 0.7));
+        z-index: 3;
+    }
+
+    // No poster: the art is the image.
+    .detailImageContainer {
+        display: none;
+    }
+
+    .detailRibbon {
+        padding: 0 6%;
+        text-align: center;
+    }
+
+    // With a logo shown, the main title (or, on seasons and episodes, the show's name)
+    // would repeat it; the season or episode title stays.
+    &:has(.detailLogo:not(.hide)) .detailRibbon .nameContainer :is(.itemName.parentNameLast, .parentName:not(.musicParentName)):not(.originalTitle) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    // Stock layout leaves room on the left for the poster, which isn't shown here.
+    .infoWrapper {
+        padding-top: 0.5rem;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    .detailRibbon .itemMiscInfo {
+        justify-content: center;
+        color: rgba(241, 237, 230, 0.85);
+    }
+
+    .mainDetailButtons {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.25rem;
+        margin: 0.9rem 0 0 !important;
+        padding: 0 !important;
+    }
+
+    // Play spans the width, the other actions sit beneath it.
+    .mainDetailButtons .btnPlay {
+        flex: 1 0 100%;
+        margin-bottom: 0.4rem !important;
+        padding-top: 0.85em !important;
+        padding-bottom: 0.85em !important;
+    }
+
+    .detailHeroText {
+        margin-top: 1.1rem;
+        text-align: left;
+    }
+
+    .detailHeroTagline {
+        font-size: 1.3em;
+    }
+
+    // A long tag list is clutter on a small screen.
+    .itemTags {
+        display: none !important;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Item details without wide art (people, genres, studios...): no empty hero; the
+// portrait sits beside the name instead.
+// ---------------------------------------------------------------------------
+
+.layout-desktop .itemDetailPage.itemDetailPage-noArt {
+    $portrait: 14rem;
+
+    .itemBackdrop {
+        height: 5.5rem;
+    }
+
+    // Portrait in its own column; name, actions, bio and facts beside it.
+    .detailPagePrimaryContainer {
+        display: grid;
+        grid-template-columns: $portrait minmax(0, 1fr);
+        column-gap: 2.75rem;
+        align-items: start;
+        padding-left: $details-gutter;
+    }
+
+    .detailPagePrimaryContainer > .detailImageContainer {
+        display: block;
+        grid-column: 1;
+        grid-row: 1;
+
+        .card {
+            position: static;
+            float: none;
+            width: 100%;
+            max-width: none;
+        }
+
+        .cardBox {
+            margin: 0;
+        }
+    }
+
+    .detailRibbon {
+        grid-column: 2;
+        grid-row: 1;
+        align-items: start;
+        margin-top: 0;
+        height: auto;
+        padding-left: 0 !important;
+    }
+
+    // Everything after the header runs full width.
+    .detailPagePrimaryContent {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        padding-left: 0 !important;
+        padding-top: 3.5rem;
+    }
+
+    .detailRibbon .itemName {
+        margin-top: 0;
+        font-size: 3em;
+    }
+
+    .detailHeroText {
+        align-self: start;
+        padding-top: 0.6rem;
+    }
+
+    .detailHeroText::before {
+        display: none;
+    }
+
+    .detailHeroOverview.is-clamped {
+        -webkit-line-clamp: 8;
+    }
+}
+
+// Phones: a short header with the portrait centred above the name.
+.layout-mobile .itemDetailPage.itemDetailPage-noArt {
+    .itemBackdrop {
+        height: 4.5rem;
+        mask-image: none;
+    }
+
+    .infoWrapper {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .nameContainer {
+        justify-content: center;
+    }
+
+    .infoWrapper .detailImageContainer {
+        display: block;
+        width: 11rem;
+        margin: 0 auto 0.5rem;
+
+        .card {
+            position: static;
+            width: 100%;
+            max-width: none;
+            filter: none;
+        }
+
+        .cardBox {
+            margin: 0;
+        }
+    }
+}
+
+// Seasons and episodes: their own title under the show's logo.
+.layout-desktop .itemDetailPage .detailRibbon .itemName.subtitle,
+.layout-mobile .itemDetailPage .detailRibbon .itemName.subtitle {
+    margin: 0.15em 0 0.1em;
+    padding: 0;
+    font-family: $serif;
+    font-size: 1.9em;
+    font-weight: 500;
+}
+
+// People get a round portrait.
+.itemDetailPage[data-item-type="Person"] .detailImageContainer {
+    .cardScalable {
+        overflow: hidden;
+        border-radius: 50%;
+    }
+
+    .cardPadder-portrait {
+        padding-bottom: 100%;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Home rows: what you're watching large, libraries as compact tiles
+// ---------------------------------------------------------------------------
+
+// Continue Watching / Next Up: wide landscape art, Apple TV "Up Next" style.
+.homeSection-resume,
+.homeSection-resumeaudio,
+.homeSection-nextup {
+    .overflowBackdropCard {
+        width: clamp(17rem, 29vw, 32rem);
+    }
+
+    .cardTextCentered {
+        // The base card styles centre this with !important.
+        text-align: left !important;
+        padding-left: 0.2em;
+    }
+
+    .cardText-first {
+        font-size: 1.05em;
+    }
+
+    // Progress sits inside the art: a slim rounded bar with a soft shadow, so it
+    // reads on bright artwork without a shaded band.
+    .innerCardFooter {
+        right: 0;
+        padding: 0 0.9em 0.85em;
+        background: none;
+    }
+
+    .itemProgressBar {
+        height: 0.25rem;
+        border-radius: 1rem;
+        background: rgba(12, 12, 13, 0.4);
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2), 0 0 0.9rem rgba(0, 0, 0, 0.45);
+    }
+
+    .itemProgressBarForeground {
+        border-radius: inherit;
+        background-color: $ivory;
+    }
+}
+
+// My Media: compact tiles; the main header already links to each library.
+.homeSection-smalllibrarytiles {
+    .overflowBackdropCard {
+        width: clamp(10.5rem, 15vw, 15rem);
+    }
+
+    .cardTextCentered {
+        text-align: left !important;
+        padding-left: 0.2em;
+        font-size: 0.92em;
+    }
+}
+
+@media (max-width: 40em) {
+    .homeSection-resume,
+    .homeSection-resumeaudio,
+    .homeSection-nextup {
+        .overflowBackdropCard {
+            width: 80vw;
+        }
+    }
+
+    .homeSection-smalllibrarytiles .overflowBackdropCard {
+        width: 42vw;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Library browsing: a serif title, and the toolbar's controls as glass pills
+// ---------------------------------------------------------------------------
+
+.libraryToolbar {
+    gap: 0.5rem;
+
+    // The library name (it opens the view menu).
+    .MuiTypography-h2 {
+        font-family: $serif;
+        font-size: 2.1rem;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+    }
+
+    .libraryToolbar-count {
+        height: auto;
+        padding: 0.2em 0.1em;
+        background: none;
+        color: $ivory-faint;
+        font-size: 0.9rem;
+    }
+
+    .libraryToolbar-play {
+        overflow: hidden;
+        border-radius: 2em;
+        box-shadow: 0 0.4em 1.2em rgba(0, 0, 0, 0.35);
+
+        .MuiButtonGroup-grouped {
+            border-radius: 0;
+            border-color: rgba(22, 20, 15, 0.15);
+            box-shadow: none;
+            text-transform: none;
+            font-weight: 600;
+            padding-left: 1.1em;
+            padding-right: 1.1em;
+        }
+    }
+
+    .libraryToolbar-tools,
+    .libraryToolbar-pager {
+        align-items: center;
+        padding: 0.15rem 0.3rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 2em;
+        background: rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(16px) saturate(140%);
+
+        .MuiButtonGroup-grouped {
+            min-width: 2.5rem;
+            border: 0 !important;
+            border-radius: 2em;
+
+            &:hover {
+                background: rgba(255, 255, 255, 0.1);
+            }
+        }
+    }
+}
+
+// Phones: the A–Z strip sits over the grid's right edge, so leave room for it.
+@media (max-width: 40em) {
+    .padded-bottom-page:has(> .alphaPicker-fixed-right) .itemsContainer {
+        padding-right: 2.2rem !important;
+    }
+}
+
+// Loading spinner in the theme's colour rather than stock blue.
+.mdl-spinner__layer {
+    border-color: $champagne !important;
+}
+
+// ---------------------------------------------------------------------------
+// Search: one large glass field, results and suggestions as artwork rows
+// ---------------------------------------------------------------------------
+
+#searchPage {
+    .searchFields {
+        padding-top: 2.5rem;
+        padding-bottom: 1rem;
+    }
+
+    .searchFieldsInner {
+        position: relative;
+        max-width: 44rem;
+    }
+
+    .searchFieldsInner .inputContainer {
+        margin: 0;
+    }
+
+    // Centred on the input (its wrapper also holds a label above it).
+    .searchfields-icon {
+        position: absolute;
+        bottom: 1.8rem;
+        left: 1.1rem;
+        z-index: 1;
+        margin: 0;
+        transform: translateY(50%);
+        align-self: auto;
+        font-size: 1.6rem;
+        color: $ivory-faint;
+        pointer-events: none;
+    }
+
+    .searchfields-txtSearch {
+        height: 3.6rem;
+        padding: 0 1.4rem 0 3.6rem;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 2em;
+        background: rgba(255, 255, 255, 0.07);
+        box-shadow: 0 0.6rem 2rem rgba(0, 0, 0, 0.35);
+        backdrop-filter: blur(24px) saturate(140%);
+        font-size: 1.3rem;
+        transition: border-color 0.2s $ease, background 0.2s $ease;
+
+        &:focus {
+            border-color: rgba(217, 207, 191, 0.55);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        &::placeholder {
+            color: $ivory-faint;
+        }
+    }
+
+    .noItemsMessage {
+        margin-top: 4rem;
+        font-family: $serif;
+        font-size: 1.6rem;
+        color: $ivory-soft;
+    }
+}
+
+@media (max-width: 40em) {
+    #searchPage {
+        .searchFields {
+            padding-top: 1.2rem;
+        }
+
+        .searchfields-icon {
+            bottom: 1.5rem;
+        }
+
+        .searchfields-txtSearch {
+            height: 3rem;
+            font-size: 1.1rem;
+        }
+    }
+}
+
+// Favourites with nothing saved yet.
+.favoritesEmpty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+    margin-top: 22vh;
+    color: $ivory-faint;
+    text-align: center;
+
+    .material-icons {
+        font-size: 3rem;
+    }
+
+    h2 {
+        margin: 0;
+        font-family: $serif;
+        font-size: 1.8rem;
+        font-weight: 500;
+        color: $ivory-soft;
+    }
+
+    &.hide {
+        display: none;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Settings pages built with MUI: serif section titles and soft rounded fields,
+// matching the older settings pages.
+// ---------------------------------------------------------------------------
+
+:is(.settingsContainer, .MuiContainer-root) {
+    .MuiTypography-h1,
+    .MuiTypography-h2,
+    .MuiTypography-h3 {
+        font-family: $serif;
+        font-weight: 500;
+        color: $ivory;
+    }
+
+    .MuiTypography-h2 {
+        font-size: 1.9rem;
+    }
+
+    .MuiFilledInput-root {
+        overflow: hidden;
+        border-radius: 0.7rem;
+        background: rgba(255, 255, 255, 0.06);
+        transition: background 0.2s $ease, box-shadow 0.2s $ease;
+
+        &::before,
+        &::after {
+            display: none;
+        }
+
+        &:hover {
+            background: rgba(255, 255, 255, 0.09);
+        }
+
+        &.Mui-focused {
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: inset 0 0 0 1px rgba(217, 207, 191, 0.55);
+        }
+    }
+
+    .MuiInputLabel-root.Mui-focused {
+        color: $champagne;
+    }
+
+    .MuiFormHelperText-root {
+        color: $ivory-faint;
+    }
+
+    .MuiCheckbox-root.Mui-checked {
+        color: $champagne;
+    }
+}

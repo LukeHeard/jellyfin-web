@@ -21,7 +21,7 @@
 }
 
 .backdropImageFadeIn {
-    animation: backdrop-fadein 800ms ease-in normal both;
+    animation: backdrop-fadein 300ms ease-out normal both;
 }
 
 @keyframes backdrop-fadein {
@@ -36,4 +36,27 @@
 
 .displayingBackdropImage {
     z-index: 1;
+}
+
+// Leaving a page to open an item: the current page fades out once the item's art is
+// ready, just before navigating (see backdropPrefetch.js).
+.page {
+    transition: opacity 200ms ease-out;
+
+    .pageLeaving &:not(.itemDetailPage) {
+        opacity: 0;
+    }
+}
+
+// The card that was clicked dims slightly while its art loads, as feedback.
+.card-opening .cardScalable {
+    opacity: 0.75;
+    transition: opacity 150ms ease-out;
+}
+
+// Opening an item already shows its own progress (the card dims, then the page fades
+// in), so hide the generic spinner during that handover.
+.pageLeaving .docspinner,
+body:has(.itemDetailPage:not(.hide, .itemDetailPage-ready)) .docspinner {
+    display: none !important;
 }

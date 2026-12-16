@@ -5,6 +5,7 @@ import itemShortcuts from '../../components/shortcuts';
 import inputManager from '../../scripts/inputManager';
 import { playbackManager } from '../../components/playback/playbackmanager';
 import imageLoader from '../../components/images/imageLoader';
+import { revealWhenImagesReady } from 'utils/revealWhenImagesReady';
 import layoutManager from '../../components/layoutManager';
 import browser from '../../scripts/browser';
 import dom from '../../utils/dom';
@@ -442,6 +443,13 @@ function onDataFetched(result) {
     this.innerHTML = this.getItemsHtml(items);
 
     imageLoader.lazyChildren(this);
+
+    // The first time a row fills, show it in one go once its artwork has loaded,
+    // rather than card by card. Later refreshes update in place.
+    if (items.length && !this.hasRevealedItems) {
+        this.hasRevealedItems = true;
+        revealWhenImagesReady(parentContainer || this);
+    }
 
     if (hasActiveElement) {
         setFocus(this, focusId);

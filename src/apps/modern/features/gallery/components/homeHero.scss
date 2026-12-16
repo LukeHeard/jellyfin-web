@@ -1,0 +1,307 @@
+// Full-bleed featured hero at the top of Home (Apple TV style).
+
+$ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+$serif: "Cormorant Garamond Variable", "Cormorant Garamond", Georgia, serif;
+
+.galleryHero {
+    position: relative;
+    height: 78vh;
+    min-height: 26rem;
+    max-height: 62rem;
+    // Pull the hero up under the fixed app bar so the art runs to the top edge.
+    margin-top: calc(-1 * var(--gallery-header-offset, 0px));
+    margin-bottom: -6rem;
+    overflow: hidden;
+    isolation: isolate;
+    color: #f1ede6;
+
+    .layout-tv & {
+        display: none;
+    }
+}
+
+.galleryHero-empty {
+    height: 6rem;
+    min-height: 0;
+    margin-bottom: 0;
+}
+
+.galleryHero-loading {
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.03), transparent);
+}
+
+.galleryHero-art {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    // The first slide appears only once fully decoded; ease it in.
+    animation: gallery-hero-art-in 0.7s ease-out both;
+    // Dissolve into the page rather than ending on a hard edge.
+    mask-image: linear-gradient(to bottom, #000 0%, #000 62%, rgba(0, 0, 0, 0.55) 82%, transparent 100%);
+}
+
+.galleryHero-backdrop {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center 25%;
+    opacity: 0;
+    transform: scale(1.04);
+    transition: opacity 1.2s $ease, transform 9s linear;
+
+    &.is-active {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.galleryHero-scrim {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(to right, rgba(8, 8, 9, 0.82) 0%, rgba(8, 8, 9, 0.45) 35%, rgba(8, 8, 9, 0) 65%),
+        linear-gradient(to bottom, rgba(8, 8, 9, 0.5) 0%, rgba(8, 8, 9, 0) 16%, rgba(8, 8, 9, 0) 55%, rgba(8, 8, 9, 0.35) 100%);
+}
+
+.galleryHero-content {
+    position: absolute;
+    left: 3.3%;
+    bottom: 9rem;
+    width: min(38rem, 46vw);
+    animation: gallery-hero-in 0.9s $ease both;
+}
+
+@keyframes gallery-hero-art-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes gallery-hero-in {
+    from {
+        opacity: 0;
+        transform: translateY(0.75rem);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.galleryHero-logo {
+    display: block;
+    max-width: 100%;
+    max-height: 11rem;
+    margin-bottom: 1.1rem;
+    object-fit: contain;
+    object-position: left bottom;
+    filter: drop-shadow(0 0.3rem 1.2rem rgba(0, 0, 0, 0.55));
+}
+
+.galleryHero-title {
+    font-family: $serif;
+    font-weight: 600;
+    font-size: clamp(2.4rem, 4.5vw, 4.4rem);
+    line-height: 1;
+    margin: 0 0 0.8rem;
+    text-shadow: 0 0.2rem 1.2rem rgba(0, 0, 0, 0.5);
+}
+
+.galleryHero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.9rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    color: rgba(241, 237, 230, 0.78);
+    margin-bottom: 0.9rem;
+
+    span + span::before {
+        content: "";
+        display: inline-block;
+        width: 0.25rem;
+        height: 0.25rem;
+        margin-right: 0.9rem;
+        border-radius: 50%;
+        background: rgba(241, 237, 230, 0.45);
+        vertical-align: middle;
+    }
+}
+
+.galleryHero-overview {
+    margin: 0 0 1.6rem;
+    font-size: 1.02rem;
+    line-height: 1.6;
+    color: rgba(241, 237, 230, 0.85);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-shadow: 0 0.1rem 0.6rem rgba(0, 0, 0, 0.5);
+}
+
+.galleryHero-actions {
+    display: flex;
+    gap: 0.8rem;
+}
+
+.galleryButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.75rem 1.6rem;
+    border-radius: 2rem;
+    border: 1px solid transparent;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: transform 0.2s $ease, background 0.2s $ease;
+
+    .material-icons {
+        font-size: 1.5rem;
+        margin-left: -0.35rem;
+    }
+
+    &:hover {
+        transform: scale(1.04);
+    }
+
+    &:focus-visible {
+        outline: 2px solid #f1ede6;
+        outline-offset: 3px;
+    }
+}
+
+.galleryButton-primary {
+    background: #f1ede6;
+    color: #16140f;
+
+    &:hover {
+        background: #fff;
+    }
+}
+
+.galleryButton-glass {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.18);
+    color: #f1ede6;
+    backdrop-filter: blur(20px) saturate(150%);
+
+    &:hover {
+        background: rgba(255, 255, 255, 0.22);
+    }
+}
+
+.galleryHero-dots {
+    position: absolute;
+    right: 3.3%;
+    bottom: 9.4rem;
+    display: flex;
+    gap: 0.5rem;
+}
+
+.galleryHero-dot {
+    position: relative;
+    width: 0.5rem;
+    height: 0.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 1rem;
+    background: rgba(241, 237, 230, 0.35);
+    cursor: pointer;
+    overflow: hidden;
+    transition: width 0.4s $ease, background 0.4s $ease;
+
+    &.is-active {
+        width: 2.75rem;
+        background: rgba(241, 237, 230, 0.3);
+    }
+}
+
+.galleryHero-dotProgress {
+    position: absolute;
+    // Extends past the right edge by the fade's width, so the pill ends fully filled.
+    inset: 0 -0.7rem 0 0;
+    // A wide, soft leading edge: browsers may move this in whole pixels, and a soft
+    // edge turns each pixel step into a small change in brightness, which reads as a glide.
+    background: linear-gradient(to right, #f1ede6 calc(100% - 0.7rem), rgba(241, 237, 230, 0.55) calc(100% - 0.4rem), rgba(241, 237, 230, 0));
+    // Slide rather than scale: a composited translate moves in sub-pixel steps,
+    // while scaling a bar this small snaps to whole pixels.
+    will-change: transform;
+    animation-name: gallery-dot-progress;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+}
+
+@keyframes gallery-dot-progress {
+    from {
+        transform: translate3d(-100%, 0, 0);
+    }
+
+    to {
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+// Phones: shorter hero, content stacked and centred over a stronger bottom fade.
+@media (max-width: 40em) {
+    .galleryHero {
+        height: 72vh;
+        min-height: 0;
+        margin-bottom: -3rem;
+    }
+
+    .galleryHero-backdrop {
+        background-position: center top;
+    }
+
+    .galleryHero-scrim {
+        background: linear-gradient(to bottom, rgba(8, 8, 9, 0.5) 0%, rgba(8, 8, 9, 0) 20%, rgba(8, 8, 9, 0.45) 60%, rgba(8, 8, 9, 0.7) 100%);
+    }
+
+    .galleryHero-content {
+        left: 5%;
+        right: 5%;
+        bottom: 5rem;
+        width: auto;
+        text-align: center;
+    }
+
+    .galleryHero-logo {
+        max-height: 6.5rem;
+        margin: 0 auto 0.8rem;
+        object-position: center bottom;
+    }
+
+    .galleryHero-meta {
+        justify-content: center;
+        font-size: 0.85rem;
+    }
+
+    .galleryHero-overview {
+        display: none;
+    }
+
+    .galleryHero-actions {
+        justify-content: center;
+    }
+
+    .galleryButton {
+        padding: 0.65rem 1.3rem;
+    }
+
+    .galleryHero-dots {
+        left: 0;
+        right: 0;
+        bottom: 3rem;
+        justify-content: center;
+    }
+}
